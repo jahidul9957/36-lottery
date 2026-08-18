@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual UPI - New Look</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js"
+        integrity="sha512-NQfB/bDaB8kaSXF8E77JjhHG5PM6XVRxvHzkZiwl3ddWCEPBa23T76MuWSwAJdMGJnmQqM0VeY9kFszsrBEFrQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 10px;
+        }
+
+        header {
+            width: 100%;
+            background-color: #28a745;
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        header h2 {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 500px;
+            width: 100%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .amount-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .amount-section h3,
+        .upi-section strong {
+            font-size: 14px;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .amount-section span,
+        .upi-section #upi_id_field {
+            font-size: 14px;
+            font-weight: normal;
+            color: #333;
+        }
+
+        .upi-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: row;
+            border: 1px solid #ccc; /* Gray border */
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .upi-id-text {
+            font-size: 14px;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .upi-id {
+            font-size: 14px;
+            font-weight: normal;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .copy-icon {
+            cursor: pointer;
+            font-size: 16px;
+            color: #007bff;
+        }
+
+        .copy-icon:hover {
+            color: #0056b3;
+        }
+
+        .qr-section img {
+            width: 300px;
+            height: 300px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-section input {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .form-section button {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            color: #fff;
+            background-color: #28a745;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .form-section button:hover {
+            background-color: #218838;
+        }
+
+        .tutorial-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+        }
+
+        .tutorial-section h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .tutorial-section p {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding-top: 60px;
+            text-align: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            font-size: 16px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .close-btn {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 15px;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>Manual UPI</h2>
+    </header>
+
+    <main>
+        <div class="amount-section">
+            <h3>Amount:</h3>
+            <span>₹<%=Amount%></span>
+        </div>
+
+        <div class="qr-section">
+            <img src="/images/500.jpg" alt="upi">
+        </div>
+        
+        <br>
+
+        <div class="form-section">
+            <label for="upi_ref_no">UPI Ref. No.</label>
+            <input type="text" id="upi_ref_no" name="upi_ref_no" placeholder="Enter your UTR here...">
+            <button id="submit_button">Submit</button>
+        </div>
+
+        <div class="tutorial-section">
+            <h3>Step-by-Step Process:</h3>
+            <p><strong>Step 1:</strong> Open your UPI app and click on the "Send on UPI ID" option.</p>
+            <p><strong>Step 2:</strong> Enter our UPI ID as a receiver and the amount to send.</p>
+            <p><strong>Step 3:</strong> Click on the "Send" button to complete the transaction.</p>
+            <p><strong>Step 4:</strong> Copy the UPI Ref. No. and paste it in the field above.</p>
+            <p><strong>Step 5:</strong> Click on "Submit" to complete the process.</p>
+        </div>
+    </main>
+
+    <!-- Modal for success message -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <span id="closeModal" class="close-btn">&times;</span>
+            <h3>Your payment is successful and will update shortly.</h3>
+        </div>
+    </div>
+
+    <script>
+        function copyUpiId() {
+            const upiId = document.getElementById("upi_id_field").innerText;
+            navigator.clipboard.writeText(upiId).then(() => {
+                alert("UPI ID copied to clipboard!");
+            }).catch(err => {
+                console.error("Failed to copy UPI ID: ", err);
+            });
+        }
+
+        document.getElementById("submit_button").addEventListener("click", async function (event) {
+            event.preventDefault();
+            const upiRefNo = document.getElementById("upi_ref_no").value;
+            const amount = '<%=Amount%>';
+
+            try {
+                const response = await axios.post("/wallet/paynow/manual_upi_request", {
+                    money: amount,
+                    utr: upiRefNo
+                });
+
+                if (response.data && response.data.status) {
+                    // Show the success popup
+                    const modal = document.getElementById("successModal");
+                    modal.style.display = "block";  // Show the modal
+
+                    // Close the modal when the user clicks the close button
+                    document.getElementById("closeModal").addEventListener("click", function () {
+                        modal.style.display = "none"; // Close the modal
+                    });
+
+                    // Redirect after a short delay (3 seconds)
+                    setTimeout(function () {
+                        window.location.href = "/wallet/rechargerecord"; // Redirect to recharge record section
+                    }, 3000); // 3 seconds delay
+                } else {
+                    alert(response.data.message || "Something went wrong!");
+                }
+            } catch (error) {
+                console.error("Error submitting UPI Ref. No.:", error);
+                alert("Something went wrong!");
+            }
+        });
+    </script>
+</body>
+
+</html>
