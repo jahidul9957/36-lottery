@@ -1,11 +1,14 @@
 import mysql from "mysql2/promise";
 
 const connection = mysql.createPool({
-  DB_HOST = mysql-32d69f40-xzhitz83-4547.e.aivencloud.com,
-  DB_PORT = 28612,
-DB_USER = avnadmin,
-DB_PASSWORD = AVNS_epw4NMi7zKC1v5gWqSI
-DB_NAME = defaultdb,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
 });
 
 export default connection;
